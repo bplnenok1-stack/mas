@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibe</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#000;--surface:#111;--surface2:#1a1a1a;--border:#222;
+  --text:#f5f5f5;--muted:#888;--hint:#444;
+  --accent:#4f8ef7;--red:#ed4956;--green:#1da44e;
+  --story-grad:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);
+}
+body.light{
+  --bg:#fafafa;--surface:#fff;--surface2:#f5f5f5;--border:#dbdbdb;
+  --text:#111;--muted:#737373;--hint:#ccc;
+  --accent:#405de6;--red:#ed4956;--green:#1da44e;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--text);overflow:hidden;height:100vh;transition:background .2s,color .2s}
+.hidden{display:none!important}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--hint);border-radius:4px}
+
+/* ========== AUTH ========== */
+.auth-wrap{height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg)}
+.auth-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:36px 32px 24px;width:100%;max-width:360px}
+.auth-logo{font-size:40px;font-weight:800;color:var(--text);text-align:center;margin-bottom:8px;letter-spacing:-2px;font-style:italic;background:linear-gradient(135deg,var(--accent),#bc1888);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.auth-sub{font-size:13px;color:var(--muted);text-align:center;margin-bottom:24px}
+.auth-tabs{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:20px}
+.auth-tab{flex:1;padding:9px;text-align:center;font-size:13px;font-weight:600;cursor:pointer;background:none;border:none;color:var(--muted);transition:all .2s}
+.auth-tab.active{background:var(--accent);color:#fff}
+.f-label{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.5px;display:block;margin:12px 0 5px;text-transform:uppercase}
+.f-input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;background:var(--surface2);color:var(--text);outline:none;transition:border .2s}
+.f-input:focus{border-color:var(--accent)}
+.captcha-row{display:flex;gap:8px;align-items:center;margin-top:12px}
+.captcha-box{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 14px;font-size:22px;font-weight:800;letter-spacing:8px;color:var(--accent);font-family:monospace;flex-shrink:0;user-select:none}
+.captcha-row .f-input{flex:1;margin-top:0}
+.btn-grad{width:100%;margin-top:16px;padding:11px;background:linear-gradient(135deg,var(--accent),#bc1888);color:#fff;border:none;border-radius:8px;font-size:14px;font-family:inherit;cursor:pointer;font-weight:700;letter-spacing:.3px;transition:opacity .2s}
+.btn-grad:active{opacity:.8}
+.err-box{color:var(--red);font-size:12px;margin-top:8px;text-align:center;display:none;background:rgba(237,73,86,.1);border-radius:6px;padding:6px}
+
+/* ========== SHELL ========== */
+.shell{height:100vh;display:flex;flex-direction:column;max-width:500px;margin:0 auto;background:var(--bg);position:relative}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 14px;height:46px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;z-index:20;position:sticky;top:0}
+.top-logo{font-size:22px;font-weight:800;letter-spacing:-1px;font-style:italic;background:linear-gradient(135deg,var(--accent),#bc1888);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.top-right{display:flex;align-items:center;gap:2px}
+.icon-btn{background:none;border:none;cursor:pointer;color:var(--text);font-size:22px;padding:7px;display:flex;border-radius:50%;transition:background .15s}
+.icon-btn:active{background:var(--surface2)}
+
+/* PAGES */
+.pages{flex:1;position:relative;overflow:hidden}
+.page{position:absolute;inset:0;overflow-y:auto;background:var(--bg);transition:transform .28s cubic-bezier(.4,0,.2,1),opacity .28s ease;will-change:transform,opacity}
+.page.active{transform:translateX(0);opacity:1;z-index:2}
+.page.slide-left{transform:translateX(100%);opacity:0;z-index:1}
+.page.slide-right{transform:translateX(-100%);opacity:0;z-index:1}
+
+/* OVERLAY PAGES (slide from right) */
+.overlay-page{position:fixed;inset:0;background:var(--bg);z-index:100;transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);max-width:500px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden}
+.overlay-page.open{transform:translateX(0)}
+.overlay-topbar{display:flex;align-items:center;gap:10px;padding:0 14px;height:46px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0}
+.back-btn{background:none;border:none;cursor:pointer;color:var(--text);font-size:22px;padding:4px;display:flex}
+
+/* BOTTOMNAV */
+.bottomnav{height:52px;display:flex;background:var(--surface);border-top:1px solid var(--border);flex-shrink:0;z-index:20}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:none;background:none;cursor:pointer;color:var(--muted);padding:0;transition:color .15s}
+.nav-btn.active{color:var(--text)}
+.nav-svg{width:25px;height:25px}
+.nav-svg path,.nav-svg circle,.nav-svg line,.nav-svg polyline,.nav-svg rect{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav-btn.active .nav-svg path,.nav-btn.active .nav-svg circle{stroke-width:2.5}
+
+/* FAB */
+.fab{position:fixed;bottom:68px;left:16px;width:50px;height:50px;border-radius:50%;background:#4f8ef7;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;box-shadow:0 4px 16px rgba(79,142,247,.4);z-index:30;transition:transform .2s,box-shadow .2s}
+.fab:active{transform:scale(.92);box-shadow:0 2px 8px rgba(79,142,247,.3)}
+
+/* FAB MENU */
+.fab-menu{position:fixed;bottom:128px;left:16px;display:flex;flex-direction:column;gap:10px;z-index:30;transition:all .2s}
+.fab-menu.hidden{opacity:0;pointer-events:none;transform:translateY(10px)}
+.fab-option{display:flex;align-items:center;gap:10px;cursor:pointer}
+.fab-option-btn{width:42px;height:42px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text);font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.fab-option-label{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+
+/* ========== STORIES ========== */
+.stories-row{display:flex;gap:12px;padding:10px 12px;overflow-x:auto;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0}
+.stories-row::-webkit-scrollbar{display:none}
+.s-item{display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0;cursor:pointer}
+.s-ring{width:60px;height:60px;border-radius:50%;padding:2.5px;background:var(--story-grad)}
+.s-ring.no-story{background:var(--border)}
+.s-ring.add-ring{background:none;border:1.5px dashed var(--hint)}
+.s-inner{width:100%;height:100%;border-radius:50%;border:2.5px solid var(--bg);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;overflow:hidden}
+.s-label{font-size:11px;color:var(--text);max-width:64px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ========== POSTS ========== */
+.post-card{border-bottom:1px solid var(--border);background:var(--surface);margin-bottom:1px}
+.pc-head{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.av-ring{width:34px;height:34px;border-radius:50%;padding:2px;background:var(--story-grad);flex-shrink:0;cursor:pointer}
+.av-inner{width:100%;height:100%;border-radius:50%;border:2px solid var(--surface);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:var(--surface2)}
+.pc-uname{font-size:13px;font-weight:700;color:var(--text);cursor:pointer}
+.pc-uname:hover{text-decoration:underline}
+.pc-loc{font-size:11px;color:var(--muted)}
+.pc-img{width:100%;aspect-ratio:1;background:var(--surface2);display:flex;align-items:center;justify-content:center}
+.pc-img i{font-size:56px;color:var(--hint)}
+.pc-acts{display:flex;align-items:center;padding:6px 8px 2px;gap:0}
+.pc-act{background:none;border:none;cursor:pointer;color:var(--text);font-size:26px;padding:6px;display:flex;border-radius:50%;transition:transform .1s}
+.pc-act:active{transform:scale(.85)}
+.pc-act.liked{color:var(--red)}
+.pc-act.saved{color:var(--text)}
+.pc-spacer{flex:1}
+.pc-likes{font-size:13px;font-weight:700;color:var(--text);padding:0 12px 3px}
+.pc-caption{font-size:14px;color:var(--text);padding:0 12px 3px;line-height:1.55}
+.pc-caption strong{font-weight:700;cursor:pointer}
+.pc-caption strong:hover{text-decoration:underline}
+.pc-tags{font-size:13px;color:var(--accent);padding:0 12px 3px}
+.pc-cmts{font-size:13px;color:var(--muted);padding:0 12px 8px;cursor:pointer}
+.pc-time{font-size:11px;color:var(--hint);padding:0 12px 10px;text-transform:uppercase;letter-spacing:.3px}
+
+/* ========== COMPOSE ========== */
+.compose-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0}
+.c-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+.c-input{flex:1;border:none;background:none;font-size:14px;font-family:inherit;color:var(--text);outline:none}
+.c-input::placeholder{color:var(--hint)}
+.c-send{background:none;border:none;cursor:pointer;color:var(--accent);font-size:22px;padding:4px;display:flex}
+
+/* ========== EXPLORE ========== */
+.exp-search-wrap{padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
+.exp-search{width:100%;padding:9px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;font-size:14px;font-family:inherit;color:var(--text);outline:none}
+.exp-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding-top:2px}
+.exp-cell{aspect-ratio:1;background:var(--surface2);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden}
+.exp-cell.big{grid-column:span 2;grid-row:span 2}
+.exp-cell i{font-size:36px;color:var(--hint)}
+.exp-overlay{position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;gap:18px;opacity:0;transition:opacity .2s}
+.exp-cell:hover .exp-overlay,.exp-cell:active .exp-overlay{opacity:1}
+.exp-overlay span{color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;gap:4px}
+
+/* ========== TWEET PAGE ========== */
+.tw-tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
+.tw-tab{flex:1;padding:14px 0;text-align:center;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;transition:all .2s}
+.tw-tab.active{color:var(--text);border-bottom-color:var(--accent)}
+.trend-chips{display:flex;gap:8px;padding:10px 12px;overflow-x:auto;border-bottom:1px solid var(--border);background:var(--surface)}
+.trend-chips::-webkit-scrollbar{display:none}
+.t-chip{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:13px;color:var(--text);white-space:nowrap;cursor:pointer;flex-shrink:0;transition:background .15s}
+.t-chip:active{background:var(--border)}
+.tw-card{padding:12px;border-bottom:1px solid var(--border);display:flex;gap:10px;background:var(--surface);cursor:pointer;transition:background .15s}
+.tw-card:hover{background:var(--surface2)}
+.tc-av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0}
+.tc-body{flex:1;min-width:0}
+.tc-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px}
+.tc-name{font-size:14px;font-weight:700;color:var(--text)}
+.tc-handle{font-size:13px;color:var(--muted)}
+.tc-verified{color:#4f8ef7;font-size:14px}
+.tc-text{font-size:14px;color:var(--text);line-height:1.6;margin-bottom:10px;word-break:break-word}
+.tc-tag{color:var(--accent)}
+.tc-acts{display:flex;gap:0;margin-left:-6px}
+.tc-act{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:13px;background:none;border:none;cursor:pointer;font-family:inherit;padding:6px;border-radius:20px;transition:all .15s}
+.tc-act:hover{color:var(--accent);background:rgba(79,142,247,.1)}
+.tc-act.liked{color:var(--red)}
+.tc-act.liked:hover{color:var(--red);background:rgba(237,73,86,.1)}
+.tc-act.reposted{color:var(--green)}
+.tc-act i{font-size:18px}
+
+/* ========== PROFILE PAGE ========== */
+.prof-cover{height:110px;background:linear-gradient(135deg,var(--accent) 0%,#833ab4 50%,#bc1888 100%);flex-shrink:0}
+.prof-av-row{display:flex;align-items:flex-end;justify-content:space-between;padding:0 14px;margin-top:-38px;margin-bottom:14px}
+.prof-big-av{width:76px;height:76px;border-radius:50%;border:3px solid var(--bg);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;background:var(--surface2);flex-shrink:0}
+.prof-edit-btn{border:1px solid var(--border);border-radius:20px;padding:7px 18px;font-size:13px;font-weight:700;background:none;color:var(--text);cursor:pointer;transition:background .15s}
+.prof-edit-btn:hover{background:var(--surface2)}
+.prof-info{padding:0 14px 14px;border-bottom:1px solid var(--border)}
+.prof-name{font-size:18px;font-weight:800;color:var(--text);margin-bottom:1px}
+.prof-handle{font-size:14px;color:var(--muted);margin-bottom:10px}
+.prof-bio{font-size:14px;color:var(--text);line-height:1.5;margin-bottom:10px}
+.prof-stats{display:flex;gap:20px}
+.p-stat{cursor:pointer}
+.p-stat-n{font-size:16px;font-weight:800;color:var(--text)}
+.p-stat-l{font-size:13px;color:var(--muted)}
+.prof-tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
+.p-tab{flex:1;padding:12px 0;text-align:center;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
+.p-tab.active{color:var(--text);border-bottom-color:var(--text)}
+.prof-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding-top:2px}
+.pg-cell{aspect-ratio:1;background:var(--surface2);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pg-cell i{font-size:30px;color:var(--hint)}
+.prof-empty{text-align:center;padding:48px 16px;color:var(--muted);font-size:14px;line-height:2}
+
+/* ========== USER PROFILE OVERLAY ========== */
+.up-cover{height:100px;background:linear-gradient(135deg,#405de6,#bc1888);flex-shrink:0}
+.up-av-row{display:flex;align-items:flex-end;justify-content:space-between;padding:0 14px;margin-top:-36px;margin-bottom:12px}
+.up-big-av{width:70px;height:70px;border-radius:50%;border:3px solid var(--bg);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;background:var(--surface2)}
+.follow-btn{border:none;border-radius:20px;padding:8px 20px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
+.follow-btn.following{background:none;border:1px solid var(--border);color:var(--text)}
+.follow-btn.not-following{background:var(--accent);color:#fff}
+.up-info{padding:0 14px 14px;border-bottom:1px solid var(--border)}
+.up-name{font-size:18px;font-weight:800;color:var(--text)}
+.up-handle{font-size:13px;color:var(--muted);margin-bottom:8px}
+.up-actions{display:flex;gap:10px;margin-top:12px}
+.up-act-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;border:1px solid var(--border);border-radius:8px;background:none;color:var(--text);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s}
+.up-act-btn:hover{background:var(--surface2)}
+.up-act-btn i{font-size:18px}
+
+/* ========== DM OVERLAY ========== */
+.dm-list{flex:1;overflow-y:auto}
+.dm-item{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .15s}
+.dm-item:hover{background:var(--surface2)}
+.dm-av{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0}
+.dm-info{flex:1;min-width:0}
+.dm-name{font-size:14px;font-weight:700;color:var(--text)}
+.dm-preview{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-time{font-size:11px;color:var(--hint);flex-shrink:0}
+
+/* CHAT */
+.chat-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.msg-row{display:flex}
+.msg-row.me{justify-content:flex-start}
+.msg-row.them{justify-content:flex-end}
+.msg-bubble{max-width:75%;padding:9px 13px;border-radius:18px;font-size:14px;line-height:1.5;word-break:break-word}
+.msg-row.me .msg-bubble{background:var(--surface2);color:var(--text);border-bottom-right-radius:4px}
+.msg-row.them .msg-bubble{background:var(--accent);color:#fff;border-bottom-left-radius:4px}
+.chat-input-row{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--border);background:var(--surface)}
+.chat-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:8px 14px;font-size:14px;font-family:inherit;color:var(--text);outline:none}
+.chat-send{width:36px;height:36px;border-radius:50%;background:var(--accent);border:none;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* UPLOAD MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.modal-sheet{background:var(--surface);border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:500px}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 20px}
+.modal-title{font-size:16px;font-weight:700;color:var(--text);margin-bottom:16px;text-align:center}
+.modal-opts{display:flex;gap:12px;justify-content:center;margin-bottom:20px}
+.modal-opt{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;padding:16px 20px;background:var(--surface2);border-radius:12px;border:1px solid var(--border);flex:1;transition:background .15s}
+.modal-opt:hover{background:var(--border)}
+.modal-opt i{font-size:28px;color:var(--accent)}
+.modal-opt span{font-size:13px;font-weight:600;color:var(--text)}
+.modal-cancel{width:100%;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;font-size:15px;font-weight:600;color:var(--text);cursor:pointer;font-family:inherit}
+
+/* TOAST */
+.toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 18px;font-size:13px;font-weight:600;color:var(--text);z-index:300;opacity:0;transition:all .3s;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ========== AUTH ========== -->
+<div id="authWrap" class="auth-wrap">
+  <div class="auth-box">
+    <div class="auth-logo">Vibe</div>
+    <div class="auth-sub">یه دنیای جدید اینجاست</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('reg')">ثبت‌نام</button>
+      <button class="auth-tab" onclick="switchTab('log')">ورود</button>
+    </div>
+    <div id="regForm">
+      <label class="f-label">نام کاربری</label>
+      <input class="f-input" type="text" id="reg-u" placeholder="مثلاً: ali_99">
+      <label class="f-label">کد امنیتی</label>
+      <div class="captcha-row">
+        <div class="captcha-box" id="capText"></div>
+        <input class="f-input" type="text" id="reg-cap" placeholder="کد بالا">
+      </div>
+      <label class="f-label">رمز عبور</label>
+      <input class="f-input" type="password" id="reg-p" placeholder="حداقل ۶ کاراکتر">
+      <label class="f-label">تکرار رمز عبور</label>
+      <input class="f-input" type="password" id="reg-p2" placeholder="تکرار رمز">
+      <div class="err-box" id="reg-err"></div>
+      <button class="btn-grad" onclick="doRegister()">ساختن اکانت</button>
+    </div>
+    <div id="logForm" class="hidden">
+      <label class="f-label">نام کاربری</label>
+      <input class="f-input" type="text" id="log-u" placeholder="نام کاربری">
+      <label class="f-label">رمز عبور</label>
+      <input class="f-input" type="password" id="log-p" placeholder="رمز عبور">
+      <div class="err-box" id="log-err"></div>
+      <button class="btn-grad" onclick="doLogin()">ورود به Vibe</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== APP SHELL ========== -->
+<div id="appShell" class="shell hidden">
+  <div class="topbar">
+    <span class="top-logo">Vibe</span>
+    <div class="top-right">
+      <button class="icon-btn" onclick="toggleDark()" id="darkBtn"><i class="ti ti-sun"></i></button>
+      <button class="icon-btn" onclick="openDM()"><i class="ti ti-send"></i></button>
+    </div>
+  </div>
+
+  <div class="pages" id="pagesWrap">
+
+    <!-- HOME -->
+    <div class="page active" id="pg-home">
+      <div class="stories-row" id="storiesRow"></div>
+      <div id="homeFeed"></div>
+    </div>
+
+    <!-- EXPLORE -->
+    <div class="page slide-left" id="pg-explore">
+      <div class="exp-search-wrap"><input class="exp-search" type="text" placeholder="جستجو در Vibe..."></div>
+      <div class="exp-grid" id="expGrid"></div>
+    </div>
+
+    <!-- TWEET -->
+    <div class="page slide-left" id="pg-tweet">
+      <div class="tw-tabs">
+        <div class="tw-tab active" onclick="twTab(this)">برای شما</div>
+        <div class="tw-tab" onclick="twTab(this)">دنبال‌شده‌ها</div>
+        <div class="tw-tab" onclick="twTab(this)">ترند</div>
+      </div>
+      <div class="trend-chips" id="trendChips"></div>
+      <div id="tweetFeed"></div>
+    </div>
+
+    <!-- MY PROFILE -->
+    <div class="page slide-left" id="pg-profile">
+      <div class="prof-cover"></div>
+      <div class="prof-av-row">
+        <div class="prof-big-av" id="profBigAv"></div>
+        <button class="prof-edit-btn">ویرایش پروفایل</button>
+      </div>
+      <div class="prof-info">
+        <div class="prof-name" id="profName"></div>
+        <div class="prof-handle" id="profHandle"></div>
+        <div class="prof-bio">بیو خودت رو اینجا بنویس ✍️</div>
+        <div class="prof-stats">
+          <div class="p-stat"><span class="p-stat-n" id="profPosts">0</span> <span class="p-stat-l">پست</span></div>
+          <div class="p-stat"><span class="p-stat-n">0</span> <span class="p-stat-l">دنبال‌کننده</span></div>
+          <div class="p-stat"><span class="p-stat-n">0</span> <span class="p-stat-l">دنبال می‌کنه</span></div>
+        </div>
+      </div>
+      <div class="prof-tabs">
+        <div class="p-tab active" onclick="profTab(this,0)">پست‌ها</div>
+        <div class="p-tab" onclick="profTab(this,1)">توییت‌ها</div>
+        <div class="p-tab" onclick="profTab(this,2)">ذخیره‌شده‌ها</div>
+      </div>
+      <div class="prof-grid" id="profGrid"></div>
+      <div id="profEmpty" class="prof-empty hidden">هنوز پستی نگذاشتی 📷<br><small style="color:var(--hint)">دکمه + رو بزن و اولین پستت رو بذار</small></div>
+    </div>
+
+  </div>
+
+  <!-- COMPOSE BAR (home only) -->
+  <div class="compose-bar" id="composeBar">
+    <div class="c-av" id="cAv"></div>
+    <input class="c-input" id="cInput" placeholder="چی داری تو ذهنت؟..." onkeydown="if(event.key==='Enter')submitPost()">
+    <button class="c-send" onclick="submitPost()"><i class="ti ti-send"></i></button>
+  </div>
+
+  <div class="bottomnav">
+    <button class="nav-btn active" id="nb-home" onclick="goPage('home')">
+      <svg class="nav-svg" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    </button>
+    <button class="nav-btn" id="nb-explore" onclick="goPage('explore')">
+      <svg class="nav-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </button>
+    <button class="nav-btn" id="nb-tweet" onclick="goPage('tweet')">
+      <svg class="nav-svg" viewBox="0 0 24 24"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg>
+    </button>
+    <button class="nav-btn" id="nb-profile" onclick="goPage('profile')">
+      <svg class="nav-svg" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </button>
+  </div>
+
+  <!-- FAB -->
+  <button class="fab" id="fab" onclick="toggleFab()"><i class="ti ti-plus" id="fabIcon"></i></button>
+  <div class="fab-menu hidden" id="fabMenu">
+    <div class="fab-option" onclick="openUpload('photo')">
+      <div class="fab-option-btn"><i class="ti ti-photo"></i></div>
+      <div class="fab-option-label">عکس</div>
+    </div>
+    <div class="fab-option" onclick="openUpload('video')">
+      <div class="fab-option-btn"><i class="ti ti-video"></i></div>
+      <div class="fab-option-label">ویدیو</div>
+    </div>
+    <div class="fab-option" onclick="focusCompose()">
+      <div class="fab-option-btn"><i class="ti ti-pencil"></i></div>
+      <div class="fab-option-label">متن</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== USER PROFILE OVERLAY ========== -->
+<div class="overlay-page" id="userProfileOverlay">
+  <div class="overlay-topbar">
+    <button class="back-btn" onclick="closeOverlay('userProfileOverlay')"><i class="ti ti-arrow-right"></i></button>
+    <span id="upHandle" style="font-size:14px;font-weight:700;color:var(--text)"></span>
+  </div>
+  <div style="overflow-y:auto;flex:1">
+    <div class="up-cover"></div>
+    <div class="up-av-row">
+      <div class="up-big-av" id="upBigAv"></div>
+      <button class="follow-btn not-following" id="followBtn" onclick="toggleFollow()">دنبال کردن</button>
+    </div>
+    <div class="up-info">
+      <div class="up-name" id="upName"></div>
+      <div class="up-handle" id="upHandleLabel"></div>
+      <div class="up-actions">
+        <button class="up-act-btn" onclick="openChatWith(currentViewUser)"><i class="ti ti-send"></i>پیام دادن</button>
+        <button class="up-act-btn"><i class="ti ti-user-plus"></i>پیشنهاد دوستان</button>
+      </div>
+    </div>
+    <div style="padding:14px;border-bottom:1px solid var(--border)">
+      <div style="font-size:13px;color:var(--muted);text-align:center">پست‌های این کاربر اینجا نشون داده میشه</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== DM LIST OVERLAY ========== -->
+<div class="overlay-page" id="dmOverlay">
+  <div class="overlay-topbar">
+    <button class="back-btn" onclick="closeOverlay('dmOverlay')"><i class="ti ti-arrow-right"></i></button>
+    <span style="font-size:16px;font-weight:700;color:var(--text)">پیام‌ها</span>
+  </div>
+  <div class="dm-list" id="dmList"></div>
+</div>
+
+<!-- ========== CHAT OVERLAY ========== -->
+<div class="overlay-page" id="chatOverlay">
+  <div class="overlay-topbar">
+    <button class="back-btn" onclick="closeOverlay('chatOverlay')"><i class="ti ti-arrow-right"></i></button>
+    <div class="dm-av" id="chatAvTop" style="width:34px;height:34px;font-size:12px;font-weight:700;border-radius:50%;display:flex;align-items:center;justify-content:center"></div>
+    <span id="chatNameTop" style="font-size:15px;font-weight:700;color:var(--text);margin-right:4px"></span>
+  </div>
+  <div class="chat-msgs" id="chatMsgs"></div>
+  <div class="chat-input-row">
+    <button class="icon-btn" style="color:var(--muted)"><i class="ti ti-photo"></i></button>
+    <input class="chat-input" id="chatInput" placeholder="پیام..." onkeydown="if(event.key==='Enter')sendMsg()">
+    <button class="chat-send" onclick="sendMsg()"><i class="ti ti-send"></i></button>
+  </div>
+</div>
+
+<!-- UPLOAD MODAL -->
+<div class="modal-bg hidden" id="uploadModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">پست جدید</div>
+    <div class="modal-opts">
+      <div class="modal-opt" onclick="fakeUpload('gallery')"><i class="ti ti-photo"></i><span>گالری</span></div>
+      <div class="modal-opt" onclick="fakeUpload('camera')"><i class="ti ti-camera"></i><span>دوربین</span></div>
+      <div class="modal-opt" onclick="fakeUpload('video')"><i class="ti ti-video"></i><span>ویدیو</span></div>
+    </div>
+    <button class="modal-cancel" onclick="closeModal()">انصراف</button>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+var ME=null,DARK=false,CUR='home',fabOpen=false,currentViewUser=null;
+var USERS=JSON.parse(localStorage.getItem('vb_u')||'{}');
+var myPosts=[],myFollowing={};
+var chatHistory={};
+
+// ===== CAPTCHA =====
+var CAP='';
+function genCap(){
+  var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='';
+  for(var i=0;i<5;i++)s+=c[Math.floor(Math.random()*c.length)];
+  CAP=s;document.getElementById('capText').textContent=s;
+}
+genCap();
+
+// ===== AUTH =====
+function switchTab(t){
+  document.querySelectorAll('.auth-tab').forEach((el,i)=>el.classList.toggle('active',(i===0&&t==='reg')||(i===1&&t==='log')));
+  document.getElementById('regForm').classList.toggle('hidden',t!=='reg');
+  document.getElementById('logForm').classList.toggle('hidden',t!=='log');
+}
+function showErr(id,msg){var e=document.getElementById(id);e.textContent=msg;e.style.display='block';setTimeout(()=>e.style.display='none',3000)}
+function doRegister(){
+  var u=document.getElementById('reg-u').value.trim();
+  var cap=document.getElementById('reg-cap').value.trim().toUpperCase();
+  var p=document.getElementById('reg-p').value;
+  var p2=document.getElementById('reg-p2').value;
+  if(!u)return showErr('reg-err','نام کاربری رو وارد کن');
+  if(USERS[u])return showErr('reg-err','این نام کاربری قبلاً ثبت شده');
+  if(cap!==CAP){showErr('reg-err','کد امنیتی اشتباهه');genCap();return}
+  if(p.length<6)return showErr('reg-err','رمز باید حداقل ۶ کاراکتر باشه');
+  if(p!==p2)return showErr('reg-err','رمزها با هم فرق دارن');
+  USERS[u]={pass:p};localStorage.setItem('vb_u',JSON.stringify(USERS));
+  ME=u;launchApp();
+}
+function doLogin(){
+  var u=document.getElementById('log-u').value.trim();
+  var p=document.getElementById('log-p').value;
+  if(!USERS[u]||USERS[u].pass!==p)return showErr('log-err','نام کاربری یا رمز اشتباهه');
+  ME=u;launchApp();
+}
+
+// ===== LAUNCH =====
+function launchApp(){
+  document.getElementById('authWrap').classList.add('hidden');
+  document.getElementById('appShell').classList.remove('hidden');
+  var av=ME.substring(0,2).toUpperCase();
+  document.getElementById('cAv').textContent=av;
+  document.getElementById('cAv').style.background=randColor(ME).bg;
+  document.getElementById('cAv').style.color=randColor(ME).col;
+  document.getElementById('profBigAv').textContent=av;
+  document.getElementById('profName').textContent=ME;
+  document.getElementById('profHandle').textContent='@'+ME;
+  buildStories();buildFeed();buildExplore();buildTweets();buildProfile();buildDMList();
+}
+
+// ===== DARK MODE (default dark) =====
+function toggleDark(){
+  DARK=!DARK;
+  document.body.classList.toggle('light',DARK);
+  document.getElementById('darkBtn').innerHTML=DARK?'<i class="ti ti-moon"></i>':'<i class="ti ti-sun"></i>';
+}
+
+// ===== COLORS =====
+var COLS=[
+  {bg:'#1a1a2e',col:'#818cf8'},{bg:'#1a2e1a',col:'#34d399'},
+  {bg:'#2e1a1a',col:'#f87171'},{bg:'#2e1a2e',col:'#e879f9'},
+  {bg:'#2e2a1a',col:'#fbbf24'},{bg:'#1a2a2e',col:'#38bdf8'}
+];
+function randColor(str){var h=0;for(var i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))&0xffff;return COLS[h%COLS.length]}
+
+// ===== SAMPLE DATA =====
+var PEOPLE=[
+  {name:'سارا احمدی',u:'sara_a',av:'سا'},
+  {name:'علی رضایی',u:'ali_r',av:'علی'},
+  {name:'نگار موسوی',u:'negar_m',av:'نگ'},
+  {name:'مریم کریمی',u:'maryam_k',av:'مر'},
+  {name:'رضا تهرانی',u:'reza_t',av:'رض'},
+];
+var POSTS=[
+  {u:'sara_a',text:'امروز یه روز خیلی خوبی بود ☀️ رفتیم کوه هوا عالی بود',tags:'#طبیعت #کوهنوردی',hasImg:true,likes:1240,comments:84,liked:true,time:'۲ ساعت پیش'},
+  {u:'ali_r',text:'بهترین کافه تهران کجاست؟ دارم دنبال یه جای خوب برای کار می‌گردم 🎧',tags:'#کافه #ریموت_ورک',hasImg:false,likes:471,comments:32,liked:false,time:'۵ ساعت پیش'},
+  {u:'negar_m',text:'دیشب این فیلم رو دیدم، واقعاً تکون‌دهنده بود 🎬',tags:'#سینما #فیلم',hasImg:false,likes:892,comments:57,liked:false,time:'دیروز'},
+  {u:'maryam_k',text:'یه ایده جالب برای دکوراسیون خونه پیدا کردم 🏠',tags:'#دیزاین #خونه',hasImg:true,likes:2031,comments:141,liked:true,time:'دیروز'},
+  {u:'reza_t',text:'تازه یه کتاب خوندم درباره ذهنیت رشد، به همه پیشنهاد می‌دم 📚',tags:'#کتاب #رشد_شخصی',hasImg:false,likes:663,comments:29,liked:false,time:'۲ روز پیش'},
+];
+var TWEETS=[
+  {u:'ali_r',text:'هوش مصنوعی داره دنیا رو عوض می‌کنه، شما آماده‌اید؟ 🤖',tag:'#هوش_مصنوعی',views:'12.3k',likes:892,cmts:145,reposts:234,liked:false,reposted:false},
+  {u:'sara_a',text:'هیچ‌وقت فکر نمی‌کردم یه روز بگم کتاب از فیلم بهتره، ولی اینجام! 📚',tag:'#کتاب',views:'8.7k',likes:1204,cmts:89,reposts:178,liked:true,reposted:false},
+  {u:'new_viber',text:'اولین توییتم رو نوشتم! سلام به همه 👋',tag:'#معرفی',views:'120',likes:14,cmts:3,reposts:1,liked:false,reposted:false},
+  {u:'maryam_k',text:'امروز آسمون تهران خیلی قشنگ بود 🌤️ یادتون هست آخرین بار کِی آسمون نگاه کردید؟',tag:'#تهران',views:'5.2k',likes:441,cmts:55,reposts:66,liked:false,reposted:false},
+  {u:'reza_t',text:'ایران پر از آدم‌های با استعداده، فقط باید بهشون فرصت داد 🇮🇷',tag:'#ایران #امید',views:'9.1k',likes:2310,cmts:312,reposts:445,liked:false,reposted:false},
+  {u:'small_acc',text:'کسی هست که بخواد دوستانه درباره فلسفه حرف بزنه؟ 🤔',tag:'#فلسفه',views:'80',likes:6,cmts:2,reposts:0,liked:false,reposted:false},
+];
+var TRENDS=['#ایران','#فوتبال','#موسیقی','#تکنولوژی','#سینما','#طبیعت','#کتاب','#سفر','#هنر','#ورزش','#گیم','#عکاسی'];
+
+function getUser(u){return PEOPLE.find(p=>p.u===u)||{name:u,u:u,av:u.substring(0,2).toUpperCase()}}
+
+// ===== STORIES =====
+function buildStories(){
+  var row=document.getElementById('storiesRow');row.innerHTML='';
+  var me=document.createElement('div');me.className='s-item';
+  me.innerHTML=`<div class="s-ring add-ring"><div class="s-inner" style="background:${randColor(ME).bg};color:${randColor(ME).col};font-size:11px">${ME.substring(0,2).toUpperCase()}</div></div><div class="s-label">من</div>`;
+  row.appendChild(me);
+  PEOPLE.forEach(p=>{
+    var cl=randColor(p.u);
+    var d=document.createElement('div');d.className='s-item';d.onclick=()=>openUserProfile(p.u);
+    d.innerHTML=`<div class="s-ring"><div class="s-inner" style="background:${cl.bg};color:${cl.col}">${p.av}</div></div><div class="s-label">${p.name.split(' ')[0]}</div>`;
+    row.appendChild(d);
+  });
+}
+
+// ===== FEED =====
+function buildFeed(){
+  var f=document.getElementById('homeFeed');f.innerHTML='';
+  POSTS.forEach((p,i)=>f.appendChild(makePostCard(p,i)));
+}
+function makePostCard(p,idx){
+  var person=getUser(p.u);
+  var cl=randColor(p.u);
+  var d=document.createElement('div');d.className='post-card';
+  var imgHtml=p.hasImg?`<div class="pc-img"><i class="ti ti-photo"></i></div>`:'';
+  var heartIco=p.liked?'ti-heart-filled':'ti-heart';
+  var heartCls=p.liked?'liked':'';
+  d.innerHTML=`
+    <div class="pc-head">
+      <div class="av-ring" onclick="openUserProfile('${p.u}')"><div class="av-inner" style="background:${cl.bg};color:${cl.col}">${person.av}</div></div>
+      <div style="flex:1">
+        <div class="pc-uname" onclick="openUserProfile('${p.u}')">${person.u}</div>
+        ${p.loc?`<div class="pc-loc">${p.loc}</div>`:''}
+      </div>
+      <button style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:22px;padding:4px;border-radius:50%"><i class="ti ti-dots"></i></button>
+    </div>
+    ${imgHtml}
+    <div class="pc-acts">
+      <button class="pc-act ${heartCls}" data-idx="${idx}" onclick="likePost(this,${idx})"><i class="ti ${heartIco}"></i></button>
+      <button class="pc-act" onclick="showToast('کامنت‌ها به زودی اضافه میشه ✨')"><i class="ti ti-message-circle"></i></button>
+      <button class="pc-act" onclick="showToast('ارسال شد! 📨')"><i class="ti ti-send"></i></button>
+      <div class="pc-spacer"></div>
+      <button class="pc-act" onclick="this.classList.toggle('saved');showToast(this.classList.contains('saved')?'ذخیره شد ✅':'از ذخیره‌ها حذف شد')"><i class="ti ti-bookmark"></i></button>
+    </div>
+    <div class="pc-likes" id="likes-${idx}">${fmtN(p.likes)} لایک</div>
+    <div class="pc-caption"><strong onclick="openUserProfile('${p.u}')">${person.u}</strong> ${p.text}</div>
+    ${p.tags?`<div class="pc-tags">${p.tags}</div>`:''}
+    <div class="pc-cmts" onclick="showToast('کامنت‌ها به زودی اضافه میشه ✨')">مشاهده همه ${p.comments} کامنت</div>
+    <div class="pc-time">${p.time||''}</div>`;
+  return d;
+}
+function likePost(btn,idx){
+  var liked=btn.classList.toggle('liked');
+  btn.querySelector('i').className=liked?'ti ti-heart-filled':'ti ti-heart';
+  var cur=POSTS[idx]?POSTS[idx].likes:0;
+  if(POSTS[idx])POSTS[idx].liked=liked;
+  document.getElementById('likes-'+idx).textContent=fmtN(liked?cur+1:cur-1)+' لایک';
+}
+
+// ===== SUBMIT POST =====
+function submitPost(){
+  var inp=document.getElementById('cInput');
+  var txt=inp.value.trim();if(!txt)return;
+  var p={u:ME,text:txt,tags:'',hasImg:false,likes:0,comments:0,liked:false,time:'همین الان'};
+  var f=document.getElementById('homeFeed');
+  var idx=POSTS.length;POSTS.unshift(p);myPosts.unshift(p);
+  f.insertBefore(makePostCard(p,idx),f.firstChild);
+  inp.value='';
+  document.getElementById('profPosts').textContent=myPosts.length;
+  buildProfile();
+  showToast('پست منتشر شد! 🎉');
+}
+
+// ===== EXPLORE =====
+var EXP_ICONS=['ti-photo','ti-video','ti-music','ti-map-pin','ti-book','ti-device-gamepad','ti-palette','ti-camera','ti-stars'];
+var EXP_BG=['#1a1a2e','#1a2e1a','#2e1a1a','#2e1a2e','#2e2a1a','#1a2a2e','#251a2e','#1a252e','#2e251a'];
+function buildExplore(){
+  var g=document.getElementById('expGrid');g.innerHTML='';
+  for(var i=0;i<9;i++){
+    var d=document.createElement('div');d.className='exp-cell'+(i===0?' big':'');
+    d.style.background=EXP_BG[i];
+    var likes=Math.floor(Math.random()*900+100);var cmts=Math.floor(Math.random()*50+5);
+    d.innerHTML=`<i class="ti ${EXP_ICONS[i]}" style="font-size:${i===0?52:36}px;color:#444"></i><div class="exp-overlay"><span><i class="ti ti-heart"></i>${likes}</span><span><i class="ti ti-message-circle"></i>${cmts}</span></div>`;
+    d.onclick=()=>showToast('مشاهده محتوا به زودی اضافه میشه 🔜');
+    g.appendChild(d);
+  }
+}
+
+// ===== TWEETS =====
+function buildTweets(){
+  var chips=document.getElementById('trendChips');chips.innerHTML='';
+  TRENDS.forEach(t=>{var c=document.createElement('div');c.className='t-chip';c.textContent=t;c.onclick=()=>showToast('هشتگ '+t+' 🔥');chips.appendChild(c)});
+  var feed=document.getElementById('tweetFeed');feed.innerHTML='';
+  TWEETS.forEach((t,i)=>feed.appendChild(makeTweetCard(t,i)));
+}
+function makeTweetCard(t,i){
+  var person=getUser(t.u);
+  var cl=randColor(t.u);
+  var d=document.createElement('div');d.className='tw-card';
+  var hIco=t.liked?'ti-heart-filled':'ti-heart';var hCls=t.liked?'liked':'';
+  var rCls=t.reposted?'reposted':'';
+  d.innerHTML=`
+    <div class="tc-av" style="background:${cl.bg};color:${cl.col}" onclick="openUserProfile('${t.u}')">${person.av}</div>
+    <div class="tc-body">
+      <div class="tc-head">
+        <span class="tc-name" onclick="openUserProfile('${t.u}')" style="cursor:pointer">${person.name}</span>
+        <span class="tc-handle">@${person.u}</span>
+        <i class="ti ti-point" style="color:var(--hint);font-size:14px"></i>
+        <span style="font-size:12px;color:var(--muted)">۲ ساعت</span>
+      </div>
+      <div class="tc-text">${t.text} <span class="tc-tag">${t.tag}</span></div>
+      <div class="tc-acts">
+        <button class="tc-act ${hCls}" onclick="tcLike(this,${i})"><i class="ti ${hIco}"></i><span>${fmtN(t.likes)}</span></button>
+        <button class="tc-act" onclick="showToast('کامنت به زودی ✨')"><i class="ti ti-message-circle"></i><span>${fmtN(t.cmts)}</span></button>
+        <button class="tc-act ${rCls}" onclick="tcRepost(this,${i})"><i class="ti ti-repeat"></i><span id="rp-${i}">${fmtN(t.reposts)}</span></button>
+        <button class="tc-act" onclick="showToast('ارسال شد 📨')"><i class="ti ti-upload"></i><span>${t.views}</span></button>
+        <button class="tc-act" onclick="showToast('ذخیره شد ✅')"><i class="ti ti-bookmark"></i></button>
+      </div>
+    </div>`;
+  return d;
+}
+function tcLike(btn,i){
+  var liked=btn.classList.toggle('liked');
+  btn.querySelector('i').className=liked?'ti ti-heart-filled':'ti ti-heart';
+  btn.querySelector('span').textContent=fmtN(liked?TWEETS[i].likes+1:TWEETS[i].likes);
+  TWEETS[i].liked=liked;
+}
+function tcRepost(btn,i){
+  var on=btn.classList.toggle('reposted');
+  document.getElementById('rp-'+i).textContent=fmtN(on?TWEETS[i].reposts+1:TWEETS[i].reposts);
+  TWEETS[i].reposted=on;
+  if(on)showToast('ریپست شد ✅');
+}
+function twTab(el){document.querySelectorAll('.tw-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active')}
+
+// ===== PROFILE =====
+function buildProfile(){
+  var g=document.getElementById('profGrid');var emp=document.getElementById('profEmpty');
+  g.innerHTML='';
+  if(myPosts.length===0){emp.classList.remove('hidden');return}
+  emp.classList.add('hidden');
+  myPosts.forEach(p=>{
+    var d=document.createElement('div');d.className='pg-cell';
+    d.style.background=randColor(ME).bg;
+    d.innerHTML=`<i class="ti ${p.hasImg?'ti-photo':'ti-align-left'}" style="color:${randColor(ME).col};font-size:28px"></i>`;
+    g.appendChild(d);
+  });
+}
+function profTab(el,idx){
+  document.querySelectorAll('.p-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  var g=document.getElementById('profGrid');
+  if(idx===1){g.innerHTML='<div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">توییت‌های شما اینجا نشون داده میشه</div>'}
+  else if(idx===2){g.innerHTML='<div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">پست‌های ذخیره‌شده اینجا نشون داده میشه</div>'}
+  else buildProfile();
+}
+
+// ===== USER PROFILE =====
+function openUserProfile(u){
+  currentViewUser=u;
+  var person=getUser(u);
+  var cl=randColor(u);
+  document.getElementById('upHandle').textContent='@'+u;
+  document.getElementById('upBigAv').textContent=person.av;
+  document.getElementById('upBigAv').style.background=cl.bg;
+  document.getElementById('upBigAv').style.color=cl.col;
+  document.getElementById('upName').textContent=person.name||u;
+  document.getElementById('upHandleLabel').textContent='@'+u;
+  var fb=document.getElementById('followBtn');
+  fb.className='follow-btn '+(myFollowing[u]?'following':'not-following');
+  fb.textContent=myFollowing[u]?'دنبال‌شده ✓':'دنبال کردن';
+  openOverlay('userProfileOverlay');
+}
+function toggleFollow(){
+  var u=currentViewUser;
+  myFollowing[u]=!myFollowing[u];
+  var fb=document.getElementById('followBtn');
+  fb.className='follow-btn '+(myFollowing[u]?'following':'not-following');
+  fb.textContent=myFollowing[u]?'دنبال‌شده ✓':'دنبال کردن';
+  showToast(myFollowing[u]?'دنبال کردی ✅':'آنفالو شد');
+}
+
+// ===== DM =====
+function buildDMList(){
+  var list=document.getElementById('dmList');list.innerHTML='';
+  PEOPLE.forEach(p=>{
+    var cl=randColor(p.u);
+    var msgs=chatHistory[p.u]||[];
+    var last=msgs.length?msgs[msgs.length-1].text:'پیامی نداری';
+    var d=document.createElement('div');d.className='dm-item';d.onclick=()=>openChatWith(p.u);
+    d.innerHTML=`<div class="dm-av" style="background:${cl.bg};color:${cl.col}">${p.av}</div><div class="dm-info"><div class="dm-name">${p.name}</div><div class="dm-preview">${last}</div></div><div class="dm-time">الان</div>`;
+    list.appendChild(d);
+  });
+}
+function openDM(){openOverlay('dmOverlay')}
+function openChatWith(u){
+  var person=getUser(u);var cl=randColor(u);
+  var av=document.getElementById('chatAvTop');
+  av.textContent=person.av;av.style.background=cl.bg;av.style.color=cl.col;
+  document.getElementById('chatNameTop').textContent=person.name||u;
+  var msgs=chatHistory[u]||[];
+  var box=document.getElementById('chatMsgs');box.innerHTML='';
+  if(msgs.length===0){
+    var welcome=document.createElement('div');
+    welcome.style.cssText='text-align:center;color:var(--muted);font-size:13px;padding:20px';
+    welcome.textContent='شروع مکالمه با '+( person.name||u);
+    box.appendChild(welcome);
+  } else {
+    msgs.forEach(m=>{
+      var row=document.createElement('div');row.className='msg-row '+(m.from===ME?'me':'them');
+      var bub=document.createElement('div');bub.className='msg-bubble';bub.textContent=m.text;
+      row.appendChild(bub);box.appendChild(row);
+    });
+  }
+  box.scrollTop=box.scrollHeight;
+  document.getElementById('chatInput').dataset.chatUser=u;
+  openOverlay('chatOverlay');
+}
+function sendMsg(){
+  var inp=document.getElementById('chatInput');
+  var txt=inp.value.trim();if(!txt)return;
+  var u=inp.dataset.chatUser;
+  if(!chatHistory[u])chatHistory[u]=[];
+  chatHistory[u].push({from:ME,text:txt});
+  var box=document.getElementById('chatMsgs');
+  var row=document.createElement('div');row.className='msg-row me';
+  var bub=document.createElement('div');bub.className='msg-bubble';bub.textContent=txt;
+  row.appendChild(bub);box.appendChild(row);
+  box.scrollTop=box.scrollHeight;
+  inp.value='';
+  // fake reply
+  setTimeout(()=>{
+    var replies=['😊','باحاله!','آره موافقم','جالبه','بیشتر توضیح بده'];
+    var rep=replies[Math.floor(Math.random()*replies.length)];
+    chatHistory[u].push({from:u,text:rep});
+    var r2=document.createElement('div');r2.className='msg-row them';
+    var b2=document.createElement('div');b2.className='msg-bubble';b2.textContent=rep;
+    r2.appendChild(b2);box.appendChild(r2);
+    box.scrollTop=box.scrollHeight;
+    buildDMList();
+  },1200+Math.random()*800);
+}
+
+// ===== FAB =====
+function toggleFab(){
+  fabOpen=!fabOpen;
+  document.getElementById('fabMenu').classList.toggle('hidden',!fabOpen);
+  document.getElementById('fabIcon').className=fabOpen?'ti ti-x':'ti ti-plus';
+}
+function openUpload(type){closeModal();toggleFab();document.getElementById('uploadModal').classList.remove('hidden')}
+function fakeUpload(src){
+  closeModal();
+  var p={u:ME,text:'پست جدید از '+src+' 📸',tags:'#پست_جدید',hasImg:true,likes:0,comments:0,liked:false,time:'همین الان'};
+  var f=document.getElementById('homeFeed');
+  var idx=POSTS.length;POSTS.unshift(p);myPosts.unshift(p);
+  f.insertBefore(makePostCard(p,idx),f.firstChild);
+  document.getElementById('profPosts').textContent=myPosts.length;
+  buildProfile();
+  showToast('پست منتشر شد! 🎉');
+}
+function focusCompose(){toggleFab();goPage('home');setTimeout(()=>document.getElementById('cInput').focus(),300)}
+function closeModal(){document.getElementById('uploadModal').classList.add('hidden')}
+
+// ===== OVERLAY =====
+function openOverlay(id){document.getElementById(id).classList.add('open')}
+function closeOverlay(id){document.getElementById(id).classList.remove('open')}
+
+// ===== PAGE NAV =====
+var PAGE_ORDER=['home','explore','tweet','profile'];
+function goPage(name){
+  if(name===CUR)return;
+  var pi=PAGE_ORDER.indexOf(CUR),ni=PAGE_ORDER.indexOf(name);
+  var prev=document.getElementById('pg-'+CUR);
+  var next=document.getElementById('pg-'+name);
+  next.classList.remove('slide-left','slide-right','active');
+  next.classList.add(ni>pi?'slide-left':'slide-right');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    prev.classList.remove('active');prev.classList.add(ni>pi?'slide-right':'slide-left');
+    next.classList.remove('slide-left','slide-right');next.classList.add('active');
+  }));
+  document.querySelectorAll('.nav-btn').forEach((el,i)=>el.classList.toggle('active',PAGE_ORDER[i]===name));
+  document.getElementById('composeBar').style.display=name==='home'?'flex':'none';
+  document.getElementById('fab').style.display=name==='tweet'?'none':'flex';
+  CUR=name;
+}
+
+// ===== UTILS =====
+function fmtN(n){if(n>=1000000)return(n/1000000).toFixed(1)+'M';if(n>=1000)return(n/1000).toFixed(1)+'k';return n}
+function showToast(msg){
+  var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+</script>
+</body>
+  </html>
